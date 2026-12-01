@@ -1,0 +1,65 @@
+{
+  "users": [
+    {
+      "user_id": "u100",
+      "name": "Asha Rao",
+      "email": "asha.demo@example.com",
+      "city": "Reading",
+      "account_status": "active"
+    },
+    {
+      "user_id": "u101",
+      "name": "Oliver Smith",
+      "email": "oliver.demo@example.com",
+      "city": "Manchester",
+      "account_status": "active"
+    },
+    {
+      "user_id": "u102",
+      "name": "Maya Patel",
+      "email": "maya.demo@example.com",
+      "city": "London",
+      "account_status": "suspended"
+    }
+  ],
+  "accounts": [
+    {
+      "user_id": "u100",
+      "wallet_balance_gbp": 24.5,
+      "loyalty_points": 310,
+      "last_order_id": "ord-7001"
+    },
+    {
+      "user_id": "u101",
+      "wallet_balance_gbp": 8,
+      "loyalty_points": 95,
+      "last_order_id": "ord-7002"
+    },
+    {
+      "user_id": "u102",
+      "wallet_balance_gbp": 0,
+      "loyalty_points": 0,
+      "last_order_id": "ord-7003"
+    }
+  ],
+  "plans": [
+    {
+      "user_id": "u100",
+      "plan_name": "Plus",
+      "monthly_fee_gbp": 4.99,
+      "free_delivery": true
+    },
+    {
+      "user_id": "u101",
+      "plan_name": "Standard",
+      "monthly_fee_gbp": 0,
+      "free_delivery": false
+    },
+    {
+      "user_id": "u102",
+      "plan_name": "Family",
+      "monthly_fee_gbp": 7.99,
+      "free_delivery": true
+    }
+  ]
+}
