@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A visual guide to using pandas and pytest to prepare and test a food-delivery support agent before production.">
+  <title>Building and testing a food-delivery AI agent</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #182622;
+      --muted: #586963;
+      --paper: #f5f6f1;
+      --surface: #ffffff;
+      --line: #dce4dc;
+      --green: #146b4d;
+      --green-soft: #e2f2e9;
+      --blue: #285e86;
+      --blue-soft: #e6f0f7;
+      --amber: #8b5b10;
+      --amber-soft: #fbf0d8;
+      --red: #a13c31;
+      --red-soft: #f9e9e6;
+      --shadow: 0 18px 50px rgba(27, 53, 43, .08);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font: 16px/1.6 ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    a { color: var(--green); text-underline-offset: 3px; }
+    a:focus-visible { outline: 3px solid #d08b20; outline-offset: 3px; }
+    .page { width: min(1120px, calc(100% - 40px)); margin: 0 auto; }
+    .hero { padding: 58px 0 36px; }
+    .eyebrow { color: var(--green); font-size: .78rem; font-weight: 750; letter-spacing: .12em; text-transform: uppercase; }
+    h1, h2, h3, p { margin-top: 0; }
+    h1 { max-width: 800px; margin: 12px 0 14px; font-size: clamp(2.1rem, 6vw, 4.3rem); line-height: 1.04; letter-spacing: -.045em; }
+    .lede { max-width: 760px; margin: 0; color: var(--muted); font-size: 1.15rem; }
+    .hero-note { display: inline-flex; gap: 9px; align-items: center; margin-top: 22px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--muted); font-size: .9rem; }
+    .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--green); }
+    section { margin: 22px 0 42px; }
+    h2 { margin-bottom: 8px; font-size: clamp(1.45rem, 3vw, 2rem); line-height: 1.2; letter-spacing: -.025em; }
+    h3 { margin-bottom: 6px; font-size: 1.04rem; line-height: 1.3; }
+    .section-intro { max-width: 780px; color: var(--muted); }
+    .diagram-shell { padding: 24px; border: 1px solid var(--line); border-radius: 22px; background: var(--surface); box-shadow: var(--shadow); }
+    .lane { display: grid; grid-template-columns: 130px 1fr; gap: 16px; align-items: stretch; }
+    .lane + .lane { margin-top: 18px; padding-top: 18px; border-top: 1px dashed var(--line); }
+    .lane-label { display: flex; flex-direction: column; justify-content: center; color: var(--muted); font-size: .76rem; font-weight: 750; letter-spacing: .1em; text-transform: uppercase; }
+    .lane-label strong { color: var(--ink); font-size: .93rem; letter-spacing: 0; text-transform: none; }
+    .flow { display: flex; align-items: stretch; gap: 10px; }
+    .node { flex: 1 1 0; min-width: 0; padding: 15px; border: 1px solid var(--line); border-radius: 14px; background: #fbfcfa; }
+    .node .kicker { display: block; margin-bottom: 5px; color: var(--muted); font-size: .72rem; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; }
+    .node p { margin: 5px 0 0; color: var(--muted); font-size: .9rem; line-height: 1.45; }
+    .node.data { border-color: #c7dfd1; background: var(--green-soft); }
+    .node.pandas { border-color: #bdd8e9; background: var(--blue-soft); }
+    .node.pytest { border-color: #eed8a8; background: var(--amber-soft); }
+    .node.runtime { border-color: #c7dfd1; }
+    .node.sandbox { border-color: #c6d9e8; background: #f0f6fa; }
+    .arrow { display: grid; place-items: center; flex: 0 0 20px; color: var(--muted); font-size: 1.25rem; font-weight: 700; }
+    .boundary { margin: 17px 0 0 146px; padding: 11px 14px; border-radius: 12px; background: #f1f3ee; color: var(--muted); font-size: .9rem; }
+    .boundary strong { color: var(--ink); }
+    .split { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .explain { padding: 22px; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); }
+    .explain.pandas-card { border-top: 4px solid var(--blue); }
+    .explain.pytest-card { border-top: 4px solid #c58a23; }
+    .pill { display: inline-block; margin-bottom: 11px; padding: 3px 9px; border-radius: 999px; color: var(--blue); background: var(--blue-soft); font-size: .78rem; font-weight: 700; }
+    .pytest-card .pill { color: var(--amber); background: var(--amber-soft); }
+    .explain p, .explain li { color: var(--muted); }
+    ul, ol { padding-left: 1.2rem; }
+    li + li { margin-top: 6px; }
+    .not-runtime { margin-top: 14px; padding: 12px 14px; border-left: 3px solid var(--blue); background: #f2f7fa; color: var(--ink); font-size: .92rem; }
+    .test-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 20px; }
+    .test { min-height: 150px; padding: 17px; border: 1px solid var(--line); border-radius: 15px; background: var(--surface); }
+    .test-num { display: inline-grid; width: 28px; height: 28px; margin-bottom: 12px; place-items: center; border-radius: 9px; background: var(--green-soft); color: var(--green); font-weight: 800; }
+    .test p { margin: 0; color: var(--muted); font-size: .92rem; }
+    .ladder { counter-reset: step; display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 20px 0 0; padding: 0; list-style: none; }
+    .ladder li { position: relative; min-height: 145px; padding: 18px; border: 1px solid var(--line); border-radius: 15px; background: var(--surface); }
+    .ladder li::before { counter-increment: step; content: "0" counter(step); display: block; margin-bottom: 12px; color: var(--green); font-size: .8rem; font-weight: 800; letter-spacing: .1em; }
+    .ladder p { margin: 6px 0 0; color: var(--muted); font-size: .9rem; }
+    .callout { margin-top: 20px; padding: 18px 20px; border: 1px solid #e8d4aa; border-radius: 15px; background: var(--amber-soft); }
+    .callout p { margin: 0; color: #513b16; }
+    .repo { padding: 20px; border-radius: 18px; background: #1d3029; color: #f4f7f4; }
+    .repo h2 { color: #fff; }
+    .repo p { color: #d0ddd5; }
+    .repo ul { margin-bottom: 0; color: #d0ddd5; }
+    .repo code, code { padding: .12em .38em; border-radius: 5px; background: rgba(31, 55, 44, .08); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .9em; }
+    .repo code { background: rgba(255,255,255,.12); color: #fff; }
+    .sources { padding: 18px 0 50px; border-top: 1px solid var(--line); }
+    .sources h2 { font-size: 1.2rem; }
+    .sources ol { columns: 2; column-gap: 32px; color: var(--muted); font-size: .9rem; }
+    .sources li { break-inside: avoid; margin-bottom: 8px; }
+    .small { color: var(--muted); font-size: .88rem; }
+    @media (max-width: 850px) {
+      .lane { grid-template-columns: 1fr; gap: 8px; }
+      .lane-label { display: block; }
+      .lane-label strong { margin-left: 7px; }
+      .boundary { margin-left: 0; }
+      .test-grid { grid-template-columns: repeat(2, 1fr); }
+      .ladder { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 620px) {
+      .page { width: min(100% - 28px, 1120px); }
+      .hero { padding-top: 36px; }
+      .diagram-shell { padding: 16px; }
+      .flow { flex-direction: column; }
+      .arrow { transform: rotate(90deg); min-height: 17px; }
+      .split, .test-grid, .ladder { grid-template-columns: 1fr; }
+      .sources ol { columns: 1; }
+    }
+    @media print {
+      body { background: #fff; }
+      .page { width: 100%; }
+      .diagram-shell, .explain, .test, .ladder li { box-shadow: none; break-inside: avoid; }
+      a { color: inherit; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="hero">
+      <div class="eyebrow">A practical build-and-test guide</div>
+      <h1>Build a food-delivery agent you can trust before production</h1>
+      <p class="lede">Use pandas to prepare and inspect non-production data. Use pytest to check deterministic behavior. Use a separate evaluation set to measure whether the agent chooses the right tools and gives grounded answers.</p>
+      <div class="hero-note"><span class="dot" aria-hidden="true"></span>Practice with synthetic data first; connect to live systems only through controlled environments.</div>
+    </header>
+
+    <section aria-labelledby="architecture-title">
+      <h2 id="architecture-title">One product, two flows</h2>
+      <p class="section-intro">Pandas belongs mostly in the offline preparation and analysis flow. The agent uses narrow tools at runtime to fetch only the data needed for a customer’s question. Pytest checks both flows before changes move forward.</p>
+      <div class="diagram-shell" role="group" aria-label="Diagram showing offline data preparation and testing separated from runtime agent requests">
+        <div class="lane">
+          <div class="lane-label">Offline<strong>Prepare &amp; test</strong></div>
+          <div class="flow">
+            <div class="node data"><span class="kicker">Non-prod sources</span><strong>Fake users, orders, events</strong><p>Small, sanitized JSON or CSV fixtures.</p></div>
+            <div class="arrow" aria-hidden="true">→</div>
+            <div class="node pandas"><span class="kicker">Pandas</span><strong>Clean, join, inspect</strong><p>Build a consistent dataset and spot gaps or duplicates.</p></div>
+            <div class="arrow" aria-hidden="true">→</div>
+            <div class="node data"><span class="kicker">Versioned examples</span><strong>Fixtures + eval cases</strong><p>Known scenarios with expected facts and tool behavior.</p></div>
+            <div class="arrow" aria-hidden="true">→</div>
+            <div class="node pytest"><span class="kicker">Pytest + evals</span><strong>Check &amp; compare</strong><p>Fast deterministic tests, then agent quality checks.</p></div>
+          </div>
+        </div>
+        <div class="lane">
+          <div class="lane-label">Runtime<strong>Answer a user</strong></div>
+          <div class="flow">
+            <div class="node runtime"><span class="kicker">Customer</span><strong>“Where is my order?”</strong><p>Request carries an authenticated user context.</p></div>
+            <div class="arrow" aria-hidden="true">→</div>
+            <div class="node runtime"><span class="kicker">App + agent</span><strong>Understand the request</strong><p>Select a narrowly scoped read tool when needed.</p></div>
+            <div class="arrow" aria-hidden="true">→</div>
+            <div class="node runtime"><span class="kicker">MCP tool</span><strong>get_order_status</strong><p>Checks ownership and validates the requested order.</p></div>
+            <div class="arrow" aria-hidden="true">→</div>
+            <div class="node sandbox"><span class="kicker">Data API / DB</span><strong>Return minimum data</strong><p>Development uses sandbox records; production uses authorized live data.</p></div>
+          </div>
+        </div>
+        <div class="boundary"><strong>Boundary:</strong> the model chooses a tool; the tool and data service enforce identity, authorization, input validation, and permissions.</div>
+      </div>
+    </section>
+
+    <section aria-labelledby="roles-title">
+      <h2 id="roles-title">What pandas and pytest each do</h2>
+      <div class="split">
+        <article class="explain pandas-card">
+          <span class="pill">Pandas · data work</span>
+          <h3>Prepare representative non-prod data</h3>
+          <ul>
+            <li>Join orders, delivery events, and customer records by stable IDs.</li>
+            <li>Normalize status values and timestamps; find missing fields, duplicates, and orphaned events.</li>
+            <li>Create balanced practice cases: on-time, delayed, cancelled, refunded, missing courier update, and unknown order.</li>
+            <li>After evaluation runs, summarize tool selection, grounded-answer pass rate, and failures by scenario.</li>
+          </ul>
+          <div class="not-runtime"><strong>Usually not the live database layer.</strong> Production lookups should use a database or service API. Pandas is best for batch preparation, analysis, and small test fixtures—not for giving the model a whole customer table.</div>
+        </article>
+        <article class="explain pytest-card">
+          <span class="pill">Pytest · code checks</span>
+          <h3>Turn requirements into repeatable checks</h3>
+          <ul>
+            <li>Use fixtures for known fake data and parameterized cases for status and error variants.</li>
+            <li>Assert data shape, tool inputs/outputs, authorization boundaries, and API behavior.</li>
+            <li>Mock the LLM and external services for fast unit tests; reserve real calls for separately marked integration/evaluation runs.</li>
+            <li>Run the fast suite on every change and run sandbox integrations before deployment.</li>
+          </ul>
+          <div class="not-runtime"><strong>Pytest is not part of the running agent.</strong> It is a development and CI tool that helps catch regressions before release.</div>
+        </article>
+      </div>
+    </section>
+
+    <section aria-labelledby="tests-title">
+      <h2 id="tests-title">What should we test?</h2>
+      <p class="section-intro">Start with contracts and safety rules that must always hold. Add probabilistic quality evaluation for behavior that cannot be reduced to one exact answer string.</p>
+      <div class="test-grid">
+        <article class="test"><span class="test-num">1</span><h3>Pandas data pipeline</h3><p>Expected columns exist; IDs are unique; joins do not multiply rows; timestamps and missing values are handled; generated fixtures contain each required scenario.</p></article>
+        <article class="test"><span class="test-num">2</span><h3>MCP tool function</h3><p>Known order returns the right status; unknown order returns a safe not-found result; malformed IDs are rejected; tool output matches its schema.</p></article>
+        <article class="test"><span class="test-num">3</span><h3>Authorization</h3><p>User A cannot fetch User B’s order by changing an order ID. The server checks ownership against authenticated context; the prompt is not the security control.</p></article>
+        <article class="test"><span class="test-num">4</span><h3>MCP protocol</h3><p>Connect an in-memory MCP client to the server and call tools without opening a port. Check names, arguments, result shape, and error behavior.</p></article>
+        <article class="test"><span class="test-num">5</span><h3>Agent behavior</h3><p>With a fake model, verify that an order-status request calls the right tool with the right arguments and returns a final answer. Avoid exact prose assertions.</p></article>
+        <article class="test"><span class="test-num">6</span><h3>API + failure paths</h3><p>Validate request fields, missing services, timeouts, tool failures, and safe error responses. Do not leak stack traces or private data to customers.</p></article>
+      </div>
+      <div class="callout"><p><strong>Use pytest for deterministic facts.</strong> For real-model runs, keep an evaluation dataset and score tool choice, argument correctness, grounding, policy compliance, and answer usefulness. LLM answers vary, so compare criteria and thresholds rather than exact sentences.</p></div>
+    </section>
+
+    <section aria-labelledby="release-title">
+      <h2 id="release-title">A sensible path from laptop to production</h2>
+      <ol class="ladder">
+        <li><h3>Define the behavior</h3><p>Start with read-only questions. Write down the expected data source, allowed tool, and what the agent must not reveal or do.</p></li>
+        <li><h3>Prepare fake data</h3><p>Use pandas to shape synthetic records into realistic normal, edge, and failure scenarios. Keep fixtures versioned and repeatable.</p></li>
+        <li><h3>Build narrow tools</h3><p>Each MCP tool has one job, a strict input schema, least-privilege access, and authorization enforced in code or downstream services.</p></li>
+        <li><h3>Run fast tests</h3><p>Pytest checks transformations, tools, agent tool routing with fakes, and API contracts. These should not need production data or paid model calls.</p></li>
+        <li><h3>Evaluate in staging</h3><p>Use a sandbox DB/API and a versioned golden set. Run a smaller real-model suite; review failures and track changes in score.</p></li>
+        <li><h3>Release &amp; learn</h3><p>Monitor tool errors, latency, cost, and user feedback. Add representative failures to the eval set; never copy sensitive production data into tests.</p></li>
+      </ol>
+    </section>
+
+    <section class="repo" aria-labelledby="repo-title">
+      <h2 id="repo-title">How this maps to your project</h2>
+      <p>The repo is a useful starting point, but its current sample data has profiles, accounts, and plans—not full order status or delivery events.</p>
+      <ul>
+        <li>Keep <code>data/food_users.json</code> as synthetic source data; add fake orders/events for the “Where is my order?” scenario.</li>
+        <li>Use pandas in a separate preparation/evaluation module; don’t put dataframe transformations in the prompt or send whole datasets to the model.</li>
+        <li>Extend the existing <code>tests/</code> suite with data, MCP-tool, authorization, and agent-routing checks.</li>
+        <li><code>pytest</code> is already listed in <code>requirements.txt</code>; pandas is not yet listed. Add it only when we start the pandas exercise.</li>
+      </ul>
+      <p class="small" style="color:#d0ddd5; margin:14px 0 0">A production order-status tool should use the authenticated customer identity and a read-only service credential. Any future refund or cancellation tool needs its own authorization and confirmation rules.</p>
+    </section>
+
+    <section class="sources" aria-labelledby="sources-title">
+      <h2 id="sources-title">References</h2>
+      <p class="small">Primary documentation checked 2 December 2026.</p>
+      <ol>
+        <li><a href="https://pandas.pydata.org/docs/user_guide/merging.html">pandas: merge, join, concatenate, and compare</a></li>
+        <li><a href="https://docs.pytest.org/en/stable/how-to/fixtures.html">pytest: fixtures</a> and <a href="https://docs.pytest.org/en/stable/how-to/parametrize.html">parametrized tests</a></li>
+        <li><a href="https://py.sdk.modelcontextprotocol.io/get-started/testing/">MCP Python SDK: in-memory server testing</a></li>
+        <li><a href="https://docs.langchain.com/oss/python/langchain/test/integration-testing">LangChain: separate unit and integration tests; assert structure, not exact LLM wording</a></li>
+        <li><a href="https://developers.openai.com/api/docs/guides/evaluation-best-practices">OpenAI: evaluation objectives, datasets, metrics, edge cases, and continuous evaluation</a></li>
+        <li><a href="https://genai.owasp.org/llm2026/llm032026-excessive-agency/">OWASP GenAI: minimize tool functionality and permissions; enforce authorization outside the model</a></li>
+      </ol>
+    </section>
+  </main>
+</body>
+</html>

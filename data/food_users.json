@@ -1,4 +1,5 @@
 {
+  "data_as_of": "2025-12-01T19:45:00Z",
   "users": [
     {
       "user_id": "u100",
@@ -27,13 +28,13 @@
       "user_id": "u100",
       "wallet_balance_gbp": 24.5,
       "loyalty_points": 310,
-      "last_order_id": "ord-7001"
+      "last_order_id": "ord-7004"
     },
     {
       "user_id": "u101",
       "wallet_balance_gbp": 8,
       "loyalty_points": 95,
-      "last_order_id": "ord-7002"
+      "last_order_id": "ord-7005"
     },
     {
       "user_id": "u102",
@@ -60,6 +61,158 @@
       "plan_name": "Family",
       "monthly_fee_gbp": 7.99,
       "free_delivery": true
+    }
+  ],
+  "orders": [
+    {
+      "order_id": "ord-7001",
+      "user_id": "u100",
+      "restaurant_name": "Green Bowl Kitchen",
+      "order_status": "delivered",
+      "ordered_at": "2025-11-28T18:00:00Z",
+      "estimated_delivery_at": "2025-11-28T18:45:00Z",
+      "delivered_at": "2025-11-28T18:39:00Z",
+      "total_gbp": 18.75
+    },
+    {
+      "order_id": "ord-7002",
+      "user_id": "u101",
+      "restaurant_name": "Northern Noodles",
+      "order_status": "delivered",
+      "ordered_at": "2025-11-29T19:35:00Z",
+      "estimated_delivery_at": "2025-11-29T20:20:00Z",
+      "delivered_at": "2025-11-29T20:28:00Z",
+      "total_gbp": 26.4
+    },
+    {
+      "order_id": "ord-7003",
+      "user_id": "u102",
+      "restaurant_name": "London Spice House",
+      "order_status": "cancelled",
+      "ordered_at": "2025-11-30T13:00:00Z",
+      "estimated_delivery_at": "2025-11-30T13:55:00Z",
+      "delivered_at": null,
+      "total_gbp": 31.2
+    },
+    {
+      "order_id": "ord-7004",
+      "user_id": "u100",
+      "restaurant_name": "Reading Roast",
+      "order_status": "out_for_delivery",
+      "ordered_at": "2025-12-01T18:25:00Z",
+      "estimated_delivery_at": "2025-12-01T19:00:00Z",
+      "delivered_at": null,
+      "total_gbp": 22.1
+    },
+    {
+      "order_id": "ord-7005",
+      "user_id": "u101",
+      "restaurant_name": "Manchester Market Kitchen",
+      "order_status": "preparing",
+      "ordered_at": "2025-12-01T19:00:00Z",
+      "estimated_delivery_at": "2025-12-01T19:50:00Z",
+      "delivered_at": null,
+      "total_gbp": 14.6
+    }
+  ],
+  "delivery_events": [
+    {
+      "event_id": "evt-9001",
+      "order_id": "ord-7001",
+      "event_type": "order_placed",
+      "event_time": "2025-11-28T18:00:00Z",
+      "location": "restaurant"
+    },
+    {
+      "event_id": "evt-9002",
+      "order_id": "ord-7001",
+      "event_type": "preparing",
+      "event_time": "2025-11-28T18:09:00Z",
+      "location": "restaurant"
+    },
+    {
+      "event_id": "evt-9003",
+      "order_id": "ord-7001",
+      "event_type": "out_for_delivery",
+      "event_time": "2025-11-28T18:24:00Z",
+      "location": "Reading"
+    },
+    {
+      "event_id": "evt-9004",
+      "order_id": "ord-7001",
+      "event_type": "delivered",
+      "event_time": "2025-11-28T18:39:00Z",
+      "location": "customer address"
+    },
+    {
+      "event_id": "evt-9005",
+      "order_id": "ord-7002",
+      "event_type": "order_placed",
+      "event_time": "2025-11-29T19:35:00Z",
+      "location": "restaurant"
+    },
+    {
+      "event_id": "evt-9006",
+      "order_id": "ord-7002",
+      "event_type": "preparing",
+      "event_time": "2025-11-29T19:48:00Z",
+      "location": "restaurant"
+    },
+    {
+      "event_id": "evt-9007",
+      "order_id": "ord-7002",
+      "event_type": "delivered",
+      "event_time": "2025-11-29T20:28:00Z",
+      "location": "Manchester"
+    },
+    {
+      "event_id": "evt-9008",
+      "order_id": "ord-7003",
+      "event_type": "order_placed",
+      "event_time": "2025-11-30T13:00:00Z",
+      "location": "restaurant"
+    },
+    {
+      "event_id": "evt-9009",
+      "order_id": "ord-7003",
+      "event_type": "cancelled",
+      "event_time": "2025-11-30T13:20:00Z",
+      "location": "restaurant"
+    },
+    {
+      "event_id": "evt-9010",
+      "order_id": "ord-7004",
+      "event_type": "order_placed",
+      "event_time": "2025-12-01T18:25:00Z",
+      "location": "restaurant"
+    },
+    {
+      "event_id": "evt-9011",
+      "order_id": "ord-7004",
+      "event_type": "preparing",
+      "event_time": "2025-12-01T18:38:00Z",
+      "location": "restaurant"
+    },
+    {
+      "event_id": "evt-9012",
+      "order_id": "ord-7004",
+      "event_type": "out_for_delivery",
+      "event_time": "2025-12-01T19:12:00Z",
+      "location": "Reading"
+    },
+    {
+      "event_id": "evt-9013",
+      "order_id": "ord-7005",
+      "event_type": "order_placed",
+      "event_time": "2025-12-01T19:00:00Z",
+      "location": "restaurant"
+    },
+    {
+      "event_id": "evt-9014",
+      "order_id": "ord-7005",
+      "event_type": "preparing",
+      "event_time": "2025-12-01T19:40:00Z",
+      "location": "restaurant"
     }
   ]
 }

@@ -3,14 +3,28 @@
 Practice repo: FastAPI + LangGraph/Groq + FastMCP JSON tools + separate Google ADK FastAPI service + Langfuse tracing.
 
 ## Setup (Python 3.11 recommended)
+
+Install `uv` if you don't already have it. On macOS or Linux:
 ```bash
-python3 -m venv .venv
+curl -LsSf https://astral.sh/uv/install.sh | sh
+```
+Then open a new terminal (or reload your shell) and check that `uv --version` works. You don't need to install Python again if Python 3.11 is already available.
+
+From the project root, create and activate a virtual environment, then install the project dependencies:
+```bash
+uv venv --python 3.11 .venv
 source .venv/bin/activate
-python -m pip install -U pip
-pip install -r requirements.txt
+uv pip install -r requirements.txt
 cp .env.example .env
 ```
 Add Groq and Langfuse keys to `.env`. Never commit `.env`.
+
+In Langfuse Prompt Management, create a **text** prompt named `food-ordering-system` and assign it the `production` label. The agent fetches this prompt at request time and compiles the `{{user_id}}` variable. For example:
+```text
+You are a helpful food-ordering support assistant. The request's user ID is {{user_id}}.
+Use the available tools to look up that user's profile, account, or plan. Do not invent details; if a lookup returns no result, say so clearly.
+```
+Set `LANGFUSE_PROMPT_NAME` in `.env` if you want to use a different prompt name.
 
 ## Run services (3 terminals, from project root, venv active)
 Terminal 1:
@@ -43,8 +57,6 @@ This repo intentionally contains bugs. Dependencies are intended to install; run
 - M3: one tool returns a field name inconsistent with the dataset.
 
 **LangGraph**
-- L1: MCP adapter transport doesn't match the server.
-- L2: agent factory keyword doesn't match its API.
 - L3: check the graph's input state format.
 - L4: trace the response schema and endpoint return.
 - L5: confirm Langfuse trace metadata is attached to the active observation.
